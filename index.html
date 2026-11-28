@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShiftCare — Ward Shift Handover Console (Sample Demo)</title>
+    <style>
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --primary: #0f766e;
+        --primary-hover: #115e59;
+        --danger: #b91c1c;
+        --warn-bg: #fffbeb;
+        --warn-border: #d97706;
+        --pill-bg: #e2e8f0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        max-width: 1040px;
+        margin: 24px auto;
+        padding: 0 16px 56px;
+        line-height: 1.45;
+      }
+      .disclaimer {
+        background: var(--warn-bg);
+        border-left: 4px solid var(--warn-border);
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 0.9rem;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      h1 { margin: 0; font-size: 1.65rem; }
+      .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.93rem; }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      input, select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.92rem;
+        background: #ffffff;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      button {
+        padding: 8px 13px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+      }
+      button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+      button.warn { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .badge-urgent { background: #fee2e2; color: #991b1b; }
+      .badge-watch { background: #fef3c7; color: #92400e; }
+      .badge-routine { background: #dcfce7; color: #166534; }
+      pre {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        margin: 0;
+        font-size: 0.9rem;
+      }
+      .table-wrap { overflow-x: auto; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 0.86rem;
+      }
+      th, td {
+        border: 1px solid var(--border);
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th { background: #f8fafc; font-weight: 600; }
+      canvas#sigCanvas {
+        width: 100%;
+        height: 120px;
+        border: 1px dashed #94a3b8;
+        border-radius: 8px;
+        background: #ffffff;
+        touch-action: none;
+        display: block;
+      }
+      .attest-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        margin-top: 10px;
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <div class="disclaimer" role="note">
+      <strong>Sample / Educational Demo Only:</strong> Uses strictly fictional placeholder data (no real patient records or PII). Handover summaries assist shift workflow organization only and are not medical advice. E-sign &amp; SHA-256 attestation in this prototype demonstrate workflow accountability and tamper-change visibility only—not legal or forensic proof.
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h1>ShiftCare Ward Handover Console</h1>
+        <p class="subtitle">Hybrid AI (<code>PREFER_ON_DEVICE</code> + <code>gemini-2.5-flash</code> fallback) with Firebase App Check · Sample Ward Workflow</p>
+      </div>
+      <div class="actions" style="margin-top: 0;">
+        <button id="loadSampleBtn" type="button">Load Sample Ward (4 Beds)</button>
+        <button id="sbarBtn" class="primary" type="button">Generate Full-Shift SBAR Handover</button>
+        <button id="copyBtn" type="button">Copy Handover</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Logged Sample Beds</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Urgent / Watch</div>
+        <div id="kpiAlert" class="kpi-value">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Seasonal Surge Entries</div>
+        <div id="kpiSurge" class="kpi-value">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Active AI Route</div>
+        <div id="kpiRoute" class="kpi-value" style="font-size: 1rem; padding-top: 6px;">none</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>1. Log Sample Care Entry</h2>
+      <form id="careForm">
+        <div class="grid-3">
+          <div>
+            <label for="patient">Sample Patient ID / Label</label>
+            <input id="patient" value="PT-111 (Sample)" required />
+          </div>
+          <div>
+            <label for="wardBed">Sample Ward &amp; Bed</label>
+            <input id="wardBed" value="Ward B · Bed 04" required />
+          </div>
+          <div>
+            <label for="shift">Shift</label>
+            <select id="shift">
+              <option value="Morning (07:00–14:00)">Morning (07:00–14:00)</option>
+              <option value="Evening (14:00–21:00)">Evening (14:00–21:00)</option>
+              <option value="Night (21:00–07:00)">Night (21:00–07:00)</option>
+            </select>
+          </div>
+          <div>
+            <label for="priority">Priority Tag</label>
+            <select id="priority">
+              <option value="Routine">Routine</option>
+              <option value="Watch">Watch</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label for="seasonTag">Seasonal / Surge Tag</label>
+            <select id="seasonTag">
+              <option value="General">General</option>
+              <option value="Monsoon Fever Surge">Monsoon Fever Surge</option>
+              <option value="Respiratory Surge">Respiratory Surge</option>
+            </select>
+          </div>
+          <div>
+            <label for="bp">Sample BP Reading</label>
+            <input id="bp" value="126/80 mmHg" required />
+          </div>
+          <div>
+            <label for="note">Sample Condition &amp; Care Note</label>
+            <input id="note" value="Sample fever &amp; hydration check, resting" required />
+          </div>
+          <div>
+            <label for="med">Sample Medication &amp; Time</label>
+            <input id="med" value="Sample Med A 10mg @ 09:30" required />
+          </div>
+          <div>
+            <label for="pending">Pending Next-Shift Action</label>
+            <input id="pending" value="Recheck BP &amp; fluid log at 13:00" required />
+          </div>
+          <div>
+            <label for="staff">Sample Nurse / Doctor</label>
+            <input id="staff" value="Staff R. Rao / Dr. K. Nair" required />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="submitBtn" class="primary" type="submit">Log Entry &amp; Summarize Entry</button>
+          <button id="clearBtn" class="warn" type="button">Clear Sample Entries</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="meta-row">
+        <h2 style="margin: 0;">2. Handover Output</h2>
+        <div>Status: <strong id="statusText">Idle</strong> · Route: <span id="routeBadge" class="badge">none</span></div>
+      </div>
+      <pre id="output">Log a sample entry or click "Load Sample Ward (4 Beds)" and "Generate Full-Shift SBAR Handover".</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Shift Handover E-Sign &amp; Integrity Digest (Demo Workflow)</h2>
+      <div class="grid-2">
+        <div>
+          <div class="grid-2" style="gap: 10px;">
+            <div>
+              <label for="handoverFrom">Handing-Over Sample Staff</label>
+              <input id="handoverFrom" value="Staff R. Rao (Sample RN)" />
+            </div>
+            <div>
+              <label for="handoverTo">Receiving Sample Staff / Resident</label>
+              <input id="handoverTo" value="Dr. K. Nair (Sample Resident)" />
+            </div>
+          </div>
+          <label for="sigCanvas" style="margin-top: 10px;">Draw Sample Signature (Mouse or Touch)</label>
+          <canvas id="sigCanvas" width="460" height="120"></canvas>
+          <div class="actions">
+            <button id="clearSigBtn" type="button">Clear Signature</button>
+            <button id="attestBtn" class="primary" type="button">Attest Handover &amp; Compute SHA-256</button>
+          </div>
+        </div>
+        <div class="attest-box" id="attestBox">
+          <div><strong>Attestation Status:</strong> Not yet signed</div>
+          <div><strong>Signer:</strong> —</div>
+          <div><strong>Timestamp:</strong> —</div>
+          <div><strong>SHA-256 Digest:</strong> <span class="mono">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="meta-row">
+        <h2 style="margin: 0;">4. Logged Sample Shift Entries</h2>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <label for="filterShift" style="margin: 0;">Filter Shift:</label>
+          <select id="filterShift" style="width: auto;">
+            <option value="ALL">All Shifts</option>
+            <option value="Morning (07:00–14:00)">Morning (07:00–14:00)</option>
+            <option value="Evening (14:00–21:00)">Evening (14:00–21:00)</option>
+            <option value="Night (21:00–07:00)">Night (21:00–07:00)</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sample Patient &amp; Bed</th>
+              <th>Shift &amp; Tag</th>
+              <th>Priority</th>
+              <th>Condition &amp; BP</th>
+              <th>Medication &amp; Pending Action</th>
+              <th>Staff / Doctor</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <script>
+      self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    </script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
